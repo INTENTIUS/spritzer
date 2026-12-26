@@ -30,7 +30,7 @@ Sprites-Api-Beta: 2026-12-01
 `Sprites-Api-Beta` is the older spelling. A request with neither header, or with
 another value, is unversioned.
 
-## What the mode covers
+## Calls the mode covers
 
 | Call | Unversioned | Versioned |
 | --- | --- | --- |
@@ -106,7 +106,7 @@ These are not confirmed by those sources. spritzer's choice is given for each:
   it looks the Sprite up.
 - The answer to a version value other than `2026-12-01`.
 
-## What the mode does not cover
+## Calls outside the mode
 
 These also differ in Sprites 2. spritzer answers them the same way in both modes:
 
