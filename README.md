@@ -185,6 +185,15 @@ acceptance test in `e2e/`, which CI also runs. See the
 [container mode docs](https://intentius.github.io/spritzer/container-mode/) for
 the design.
 
+## Sprites 2 mode
+
+`spritzer -sprites-2`, or `SPRITZER_SPRITES_2=true`, answers as Fly's Sprites 2
+does: an unversioned call to an endpoint Sprites 2 does not have, such as
+`fs/read` or `fs/list`, is a `409`. A client names its version with
+`Sprites-Api-Version: 2026-12-01`. The mode is off by default. The
+[Sprites 2 mode docs](https://intentius.github.io/spritzer/sprites-2/) list what
+it covers.
+
 ## Comparison
 
 | Capability | spritzer | Schema mock | Real Sprites |

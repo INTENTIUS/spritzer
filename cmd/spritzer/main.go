@@ -19,6 +19,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -46,6 +47,11 @@ func main() {
 
 func run() error {
 	addr := flag.String("addr", envOr("SPRITZER_ADDR", defaultAddr), "address to listen on (host:port)")
+	sprites2Default, err := envBool("SPRITZER_SPRITES_2")
+	if err != nil {
+		return err
+	}
+	sprites2 := flag.Bool("sprites-2", sprites2Default, "answer as Fly's Sprites 2 does (env SPRITZER_SPRITES_2)")
 	showVersion := flag.Bool("version", false, "print version and exit")
 	flag.Parse()
 
@@ -57,7 +63,7 @@ func run() error {
 		return nil
 	}
 
-	opts := server.Options{Version: version, Logger: logger}
+	opts := server.Options{Version: version, Logger: logger, Sprites2: *sprites2}
 	mode := envOr("SPRITZER_EXEC", "interpreter")
 	switch mode {
 	case "interpreter":
@@ -99,6 +105,7 @@ func run() error {
 			"addr", *addr,
 			"version", version,
 			"exec", mode,
+			"sprites_2", *sprites2,
 			"hint", "set SPRITES_BASE_URL=http://localhost"+portHint(*addr))
 		if err := httpServer.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			errCh <- err
@@ -128,6 +135,19 @@ func envOr(key, fallback string) string {
 		return v
 	}
 	return fallback
+}
+
+// envBool reads an on/off variable: unset or empty is off.
+func envBool(key string) (bool, error) {
+	v := os.Getenv(key)
+	if v == "" {
+		return false, nil
+	}
+	b, err := strconv.ParseBool(v)
+	if err != nil {
+		return false, fmt.Errorf("%s=%q: want true or false", key, v)
+	}
+	return b, nil
 }
 
 // portHint renders the ":4290" style suffix for the SPRITES_BASE_URL hint.

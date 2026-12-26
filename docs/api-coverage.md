@@ -31,6 +31,8 @@ terminal `{"type":"complete","data":...}`. Mirroring real Sprites, the version
 id is carried in the message text (`  ID: v<N>`, `Checkpoint v<N> created
 successfully`) rather than a structured field.
 
+In [Sprites 2 mode](sprites-2.md) some of these calls answer differently.
+
 ## The exec control WebSocket
 
 `exec` is a control WebSocket at `GET /v1/sprites/{id}/exec`, matching the real

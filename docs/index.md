@@ -38,4 +38,5 @@ deliberately does not do.
 
 - [Getting started](getting-started.md): run it and point a client at it.
 - [API coverage](api-coverage.md): which endpoints are implemented.
+- [Sprites 2 mode](sprites-2.md): answer as Fly's Sprites 2 does.
 - [Contributing](contributing.md): how to work on spritzer.

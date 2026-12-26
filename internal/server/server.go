@@ -48,17 +48,21 @@ type Options struct {
 	// <name>.<URLDomain> (for example "localhost", giving
 	// http://box.localhost:4290). The path form /s/<name> always works.
 	URLDomain string
+	// Sprites2 answers as Fly's Sprites 2 does: the endpoints it does not have
+	// refuse an unversioned call with 409 (see sprites2.go).
+	Sprites2 bool
 }
 
 // Server holds the spritzer state and serves the API.
 type Server struct {
-	version string
-	log     *slog.Logger
-	store   *sprite.Store
-	clock   clock.Clock
-	mux     *http.ServeMux
-	handler http.Handler
-	real    *realMode
+	sprites2 bool
+	version  string
+	log      *slog.Logger
+	store    *sprite.Store
+	clock    clock.Clock
+	mux      *http.ServeMux
+	handler  http.Handler
+	real     *realMode
 }
 
 // New constructs a Server, filling in sensible defaults for any zero option.
@@ -73,10 +77,11 @@ func New(opts Options) *Server {
 		opts.Version = "dev"
 	}
 	s := &Server{
-		version: opts.Version,
-		log:     opts.Logger,
-		store:   sprite.New(opts.Clock),
-		clock:   opts.Clock,
+		sprites2: opts.Sprites2,
+		version:  opts.Version,
+		log:      opts.Logger,
+		store:    sprite.New(opts.Clock),
+		clock:    opts.Clock,
 	}
 	if opts.Runtime != nil {
 		s.real = newRealMode(opts.Runtime, opts.URLDomain)
@@ -91,12 +96,18 @@ func (s *Server) Handler() http.Handler { return s.handler }
 func (s *Server) routes() {
 	mux := http.NewServeMux()
 	s.mux, s.handler = mux, mux
+	// api is mux, with the Sprites 2 answers in front of it in that mode.
+	var api http.Handler = mux
+	if s.sprites2 {
+		api = s.sprites2Routes(mux)
+		s.handler = api
+	}
 	mux.HandleFunc("GET /_spritzer/health", s.health)
 
 	if s.real != nil {
 		s.realRoutes(mux)
 		if s.real.urlDomain != "" {
-			s.handler = s.hostRouted(mux)
+			s.handler = s.hostRouted(api)
 		}
 		return
 	}
@@ -277,6 +288,10 @@ func (s *Server) health(w http.ResponseWriter, _ *http.Request) {
 		body["exec"] = "container"
 		body["runtime"] = s.real.rt.Kind()
 		body["implemented"] = append(append([]string{}, implementedPaths...), realPaths...)
+	}
+	if s.sprites2 {
+		body["sprites_api"] = sprites2Version
+		body["implemented"] = sprites2Implemented(body["implemented"].([]string))
 	}
 	writeJSON(w, http.StatusOK, body)
 }

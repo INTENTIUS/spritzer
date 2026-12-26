@@ -6,6 +6,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Release notes from 0.6.5 on are on the [GitHub releases page](https://github.com/INTENTIUS/spritzer/releases).
 
+## [Unreleased]
+
+### Added
+
+- Sprites 2 mode, opt-in with `-sprites-2` or `SPRITZER_SPRITES_2=true`. The
+  endpoints Sprites 2 does not have, `fs/read` and `fs/list` among them, answer
+  an unversioned call with `409` and `unsupported_on_sprites_2`. A versioned
+  network policy update answers `200` with the rules. The default is unchanged.
+  See `docs/sprites-2.md` for what the mode covers. INTENTIUS/spritzer#43.
+
 ## [0.6.3] - 2026-11-17
 
 ### Changed
